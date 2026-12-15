@@ -1,0 +1,31 @@
+# Logistics cost data lake
+Independent, AI-assisted portfolio project: an object-storage batch pipeline for tracking shipping costs and data quality across regions using synthetic shipments. A pluggable local/S3 backend demonstrates cloud-ready interfaces without requiring paid infrastructure.
+
+```mermaid
+flowchart LR
+ A[Landing CSV] --> B[Bronze raw snapshot]
+ B --> C[Validate and deduplicate]
+ C --> D[Silver shipment records]
+ C --> Q[Quarantine]
+ D --> G[Gold monthly region metrics]
+ G --> M[Run manifest]
+ Q --> M
+```
+
+## Execute
+Python 3.10+, no packages needed locally.
+```bash
+python pipeline.py
+python -m unittest -v
+```
+The sample contains seven rows: four accepted and three rejected. The December cost measures are CA $220.00 and TX $256.50 (all accepted shipment costs, including cancelled shipments; no accounting claim). The same raw object contents produce the same run ID and outputs, with a manifest written last.
+
+## AWS deployment option
+Install `requirements-aws.txt`. Configure a properly scoped IAM identity through standard AWS authentication, create an authorized private S3 bucket, and upload the fixture to landing/shipments.csv. Then run:
+```bash
+python pipeline.py --bucket YOUR_BUCKET
+```
+The same transformation reads and writes actual S3 objects via boto3. A Glue job or EventBridge-scheduled Lambda could invoke it, using environment configuration and least-privilege permissions. Gold JSON can be registered via Glue Data Catalog for Athena, or converted to partitioned Parquet for Redshift/Spectrum analytics. The S3 adapter is provided but has not been deployed or live-tested. AWS services may incur costs.
+
+## Trade-offs
+The first occurrence of a shipment ID wins in one snapshot; conflicting corrections require a version policy. The manifest identifies completed output, not an atomic transaction across objects. No real shipment data or credentials are included. Avoid concurrent writes to identical run IDs; for production add conditional writes, encryption, retention and CI integration tests.

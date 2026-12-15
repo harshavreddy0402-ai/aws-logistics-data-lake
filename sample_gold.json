@@ -1,0 +1,16 @@
+[
+  {
+    "delivered": 1,
+    "month": "2026-12",
+    "region": "CA",
+    "shipments": 1,
+    "total_cost_cents": 22000
+  },
+  {
+    "delivered": 1,
+    "month": "2026-12",
+    "region": "TX",
+    "shipments": 3,
+    "total_cost_cents": 25650
+  }
+]

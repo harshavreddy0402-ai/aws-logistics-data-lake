@@ -1,0 +1,13 @@
+{
+  "run_id": "d42d07546de3cf9c2811",
+  "source": "landing/shipments.csv",
+  "bronze": "bronze/d42d07546de3cf9c2811/source.csv",
+  "outputs": {
+    "silver": "silver/d42d07546de3cf9c2811/records.json",
+    "quarantine": "quarantine/d42d07546de3cf9c2811/records.json",
+    "gold": "gold/d42d07546de3cf9c2811/records.json"
+  },
+  "input_rows": 7,
+  "accepted": 4,
+  "rejected": 3
+}
