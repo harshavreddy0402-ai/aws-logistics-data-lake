@@ -1,4 +1,9 @@
 # Logistics cost data lake
+
+## Interactive analytics application
+
+Launch the full multi-page workspace with `python3 portal.py`, then open http://127.0.0.1:8768. See [PORTAL.md](PORTAL.md) for setup, data sources, and controls.
+
 Independent, AI-assisted portfolio project: an object-storage batch pipeline for tracking shipping costs and data quality across regions using synthetic shipments. A pluggable local/S3 backend demonstrates cloud-ready interfaces without requiring paid infrastructure.
 
 ```mermaid
