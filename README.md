@@ -1,4 +1,21 @@
 # Logistics cost data lake
+ 
+## Investigate record quality
+
+Run `python3 portal.py` and open [Key audit](http://127.0.0.1:8768/?page=audit).
+The audit checks **shipment_id** in the shipments snapshot, not the entire upstream history.
+Open **Replay lab** to compare a retry, a conflicting update and an incomplete key without changing source data.
+Run `python3 -m unittest test_key_audit` to verify the rules.
+
+```mermaid
+flowchart LR
+    A[shipments snapshot] --> B{Complete key?}
+    B -->|No| C[Missing key]
+    B -->|Yes| D{Seen before?}
+    D -->|No| E[Keep reference]
+    D -->|Yes| F[Compare fields]
+    F --> G[Replay or conflict]
+```
 
 ## Interactive analytics application
 
