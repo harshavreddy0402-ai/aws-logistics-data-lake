@@ -1,5 +1,11 @@
 # Logistics cost data lake
- 
+
+## Cost outliers
+
+Open [Cost outliers](http://127.0.0.1:8768/?page=analysis) after starting the portal below.
+Compare shipments within each region using the median and median absolute deviation (MAD). Groups under four are not scored. The chart summarizes the snapshot; filters narrow the table and CSV export.
+Run `python3 -m unittest test_decisions test_key_audit` for regression checks.
+
 ## Investigate record quality
 
 Run `python3 portal.py` and open [Key audit](http://127.0.0.1:8768/?page=audit).

@@ -144,6 +144,39 @@ def inspect_keys(rows, keys):
     return issues
 
 
+
+def decision_rows(rows):
+    from statistics import median
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["region"]].append(row)
+    for region, shipments in groups.items():
+        values = [Decimal(r["cost_cents"]) for r in shipments]
+        center = median(values)
+        mad = median(abs(v-center) for v in values)
+        for r, value in zip(shipments, values):
+            # A zero MAD means there is no stable scale for a standardized score.
+            if len(values) < 4:
+                flag = "Small sample"
+            elif not mad:
+                flag = "Review above median" if value > center else "At or below median"
+            else:
+                flag = "Review" if value > center + 3 * mad else "Within threshold"
+            yield dict(region=region, shipment_id=r["shipment_id"], assessment=flag,
+                       median_usd=center/100, cost_usd=value/100, excess_usd=max(0,value-center)/100)
+
+
+def add_analysis(app):
+    pages = app["pages"]
+    decisions = list(decision_rows(pages["shipments"]["rows"]))
+    pages["analysis"] = page("Cost outliers",
+        "Compare shipments within each region using the median and median absolute deviation (MAD). Groups under four are not scored.", rows=decisions, filters=["region"],
+        charts=[chart("excess usd by region (up to 15 groups)",
+                      agg(decisions, "region", "excess_usd"), "money")])
+
+    return app
+
+
 def add_audit(app, source, keys):
     pages = app["pages"]
     dataset = pages[source]
@@ -172,7 +205,7 @@ def add_audit(app, source, keys):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("--port",type=int,default=PORT)
     if "configure_args" in globals():configure_args(ap)
-    args=ap.parse_args();app=add_audit(load_project(args), "shipments", ["shipment_id"])
+    args=ap.parse_args();app=add_audit(add_analysis(load_project(args)), "shipments", ["shipment_id"])
     server=ThreadingHTTPServer(("127.0.0.1",args.port),handler(app))
     print(f'{app["name"]}: http://127.0.0.1:{args.port}',flush=True)
     try:server.serve_forever()
